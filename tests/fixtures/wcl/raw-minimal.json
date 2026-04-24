@@ -1,0 +1,49 @@
+{
+  "data": {
+    "reportData": {
+      "report": {
+        "code": "TESTREPORT1",
+        "startTime": 1700000000000,
+        "endTime":   1700000600000,
+        "zone": { "name": "Molten Core" },
+        "masterData": {
+          "actors": [
+            { "id": 1, "name": "Tankee",   "type": "Player", "subType": "Warrior" },
+            { "id": 2, "name": "Healybaby","type": "Player", "subType": "Priest"  },
+            { "id": 3, "name": "Ragedps",  "type": "Player", "subType": "Warrior" },
+            { "id": 99,"name": "Firesworn","type": "NPC" }
+          ]
+        },
+        "fights": [
+          {
+            "id": 1, "encounterID": 12056, "name": "Garr",
+            "startTime": 60000, "endTime": 180000,
+            "kill": true,
+            "friendlyPlayers": [1, 2, 3]
+          }
+        ],
+        "rankings": {
+          "data": [
+            { "fightID": 1, "roles": {
+              "tanks":   { "characters": [{ "id": 1, "rankPercent": 88 }] },
+              "healers": { "characters": [{ "id": 2, "rankPercent": 92 }] },
+              "dps":     { "characters": [{ "id": 3, "rankPercent": 97 }] }
+            } }
+          ]
+        },
+        "buffs":        { "data": [
+          { "timestamp": 60000, "type": "applybuff", "targetID": 3, "abilityGameID": 17628, "sourceID": 3 },
+          { "timestamp": 60000, "type": "applybuff", "targetID": 3, "abilityGameID": 22730, "sourceID": 3 }
+        ] },
+        "buffsUptime":  { "data": [
+          { "targetID": 3, "abilityGameID": 17628, "totalUptime": 115000, "totalTime": 120000 }
+        ] },
+        "damageTaken":  { "data": [
+          { "targetID": 1, "sourceID": 99, "total": 42000 },
+          { "targetID": 1, "sourceID": 12056, "total": 10000 }
+        ] },
+        "events": { "data": [] }
+      }
+    }
+  }
+}

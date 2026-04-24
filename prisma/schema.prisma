@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String      @id @default(cuid())
+  discordId     String      @unique
+  displayName   String
+  avatarUrl     String?
+  discordRoles  String[]    @default([])
+  lastSeenAt    DateTime    @default(now())
+  createdAt     DateTime    @default(now())
+
+  characters    Character[]
+  applications  Application[] @relation("Applicant")
+  reviewed      Application[] @relation("Reviewer")
+  auditLogs     AuditLog[]
+}
+
+model Character {
+  id          String   @id @default(cuid())
+  name        String
+  class       String
+  spec        String
+  role        String   // tank | healer | dps
+  isMain      Boolean  @default(false)
+  active      Boolean  @default(true)
+  ownerUserId String?
+  owner       User?    @relation(fields: [ownerUserId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  signups     RaidSignup[]
+  epgpEntries EpgpEntry[]
+
+  @@unique([name])
+  @@index([ownerUserId])
+}
+
+model Tier {
+  id         String      @id @default(cuid())
+  name       String      @unique
+  openedAt   DateTime
+  closedAt   DateTime?
+  createdAt  DateTime    @default(now())
+
+  items      ItemPrice[]
+  raids      Raid[]
+}
+
+model ItemPrice {
+  id               String   @id @default(cuid())
+  tierId           String
+  tier             Tier     @relation(fields: [tierId], references: [id])
+  itemId           Int
+  name             String
+  ilvl             Int
+  slot             String
+  quality          Int
+  mainspecGp       Int
+  trialRestricted  Boolean  @default(false)
+  notes            String?
+  updatedByUserId  String?
+  updatedAt        DateTime @updatedAt
+
+  @@unique([tierId, itemId])
+  @@index([tierId])
+}
+
+model Raid {
+  id                 String        @id @default(cuid())
+  date               DateTime
+  zone               String
+  tierId             String?
+  tier               Tier?         @relation(fields: [tierId], references: [id])
+  raidHelperEventId  String?       @unique
+  wclReportCode      String?       @unique
+  status             String        @default("scheduled") // scheduled | locked | completed
+  createdAt          DateTime      @default(now())
+
+  signups            RaidSignup[]
+  epgpEntries        EpgpEntry[]
+
+  @@index([date])
+  @@index([tierId])
+}
+
+model RaidSignup {
+  id           String    @id @default(cuid())
+  raidId       String
+  raid         Raid      @relation(fields: [raidId], references: [id])
+  characterId  String
+  character    Character @relation(fields: [characterId], references: [id])
+  status       String    // signed | tentative | absent | bench_pugged | attended_end | no_show
+  source       String    // raidhelper | wcl | manual
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([raidId, characterId])
+  @@index([raidId])
+  @@index([characterId])
+}
+
+model EpgpEntry {
+  id               String    @id @default(cuid())
+  characterId      String
+  character        Character @relation(fields: [characterId], references: [id])
+  raidId           String?
+  raid             Raid?     @relation(fields: [raidId], references: [id])
+  type             String    // see src/lib/epgp/types.ts EpgpEntryType
+  epDelta          Int       @default(0)
+  gpDelta          Int       @default(0)
+  reason           String
+  createdByUserId  String?
+  sourceRef        String?
+  metadata         Json?
+  idempotencyKey   String?   @unique
+  createdAt        DateTime  @default(now())
+
+  @@index([characterId])
+  @@index([raidId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model WclReportCache {
+  code       String   @id
+  fetchedAt  DateTime @default(now())
+  raw        Json
+}
+
+model Application {
+  id              String   @id @default(cuid())
+  applicantUserId String
+  applicant       User     @relation("Applicant", fields: [applicantUserId], references: [id])
+  charName        String
+  class           String
+  spec            String
+  role            String
+  answers         Json     // free-form question answers
+  status          String   @default("pending") // pending | accepted | rejected | trial
+  reviewerUserId  String?
+  reviewer        User?    @relation("Reviewer", fields: [reviewerUserId], references: [id])
+  submittedAt     DateTime @default(now())
+  decidedAt       DateTime?
+
+  @@index([status])
+  @@index([applicantUserId])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorUserId  String
+  actor        User     @relation(fields: [actorUserId], references: [id])
+  action       String
+  targetType   String
+  targetId     String
+  diff         Json?
+  createdAt    DateTime @default(now())
+
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}

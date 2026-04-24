@@ -1,0 +1,5 @@
+{$SITE_HOSTNAME:localhost} {
+  encode zstd gzip
+  reverse_proxy web:3000
+  # Caddy automatically provisions Let's Encrypt certs when SITE_HOSTNAME is a real domain.
+}

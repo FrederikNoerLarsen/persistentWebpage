@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: persistent
+      POSTGRES_PASSWORD: persistent
+      POSTGRES_DB: persistent
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U persistent -d persistent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data-dev:
